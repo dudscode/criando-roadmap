@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap — o passo a passo em um desenho</title>
+<style>
+  :root{
+    --bg:#0b0d10; --surface:#14181d; --surface-2:#1b2025;
+    --line:#262c33; --line-soft:#1e2429;
+    --ink:#eceef0; --ink-dim:#9aa3ab; --ink-faint:#5f6871;
+    --accent:#ff7a1e; --accent-soft:rgba(255,122,30,.12); --accent-line:rgba(255,122,30,.35);
+    --good:#4ade80; --warn:#fbbf24;
+    --mono: ui-monospace,"SF Mono","Cascadia Code","Roboto Mono",Menlo,Consolas,monospace;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Hoefler Text",Georgia,serif;
+  }
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{ background:var(--bg); color:var(--ink); font-family:var(--serif); line-height:1.6; -webkit-font-smoothing:antialiased; padding:0 20px 80px; }
+  .page{ max-width:720px; margin:0 auto; }
+
+  header{ padding:48px 0 8px; }
+  .eyebrow{ font-family:var(--mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .eyebrow::before{ content:""; width:16px; height:1px; background:var(--accent-line); }
+  h1{ font-weight:600; font-size:clamp(26px,4vw,34px); letter-spacing:-.01em; margin:0 0 10px; }
+  .sub{ color:var(--ink-dim); font-size:16px; margin:0; max-width:52ch; }
+
+  section{ padding:48px 0 8px; }
+  .sec-title{ font-family:var(--mono); font-size:13px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink); margin-bottom:24px; display:flex; align-items:baseline; gap:12px; }
+  .sec-title .n{ color:var(--ink-faint); font-size:12px; }
+
+  /* ---- flow steps ---- */
+  .flow{ display:grid; gap:0; }
+  .step{ display:grid; grid-template-columns:40px 1fr; gap:16px; }
+  .step .rail{ display:flex; flex-direction:column; align-items:center; }
+  .step .num{
+    flex:none; width:34px; height:34px; border-radius:50%;
+    border:1.5px solid var(--accent-line); background:var(--accent-soft); color:var(--accent);
+    font-family:var(--mono); font-size:14px; font-weight:600;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .step .line{ width:1.5px; flex:1; background:var(--line); margin:6px 0; min-height:18px; }
+  .step:last-child .line{ display:none; }
+  .step .body{ padding-bottom:22px; }
+  .step h3{ margin:4px 0 4px; font-size:17px; font-weight:600; }
+  .step p{ margin:0; color:var(--ink-dim); font-size:14px; max-width:52ch; }
+  .step .tag{ font-family:var(--mono); font-size:11px; color:var(--ink-faint); }
+  .step .loop-badge{
+    display:inline-block; font-family:var(--mono); font-size:10px; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--warn); border:1px solid rgba(251,191,36,.3); border-radius:20px; padding:2px 8px; margin-left:8px; vertical-align:middle;
+  }
+
+  /* ---- input/output ---- */
+  .io{ display:grid; gap:14px; align-items:stretch; }
+  @media(min-width:640px){ .io{ grid-template-columns:1fr 44px 1fr; align-items:center; } }
+  .io-box{ border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:18px 20px; }
+  .io-box.out{ border-color:var(--accent-line); background:var(--accent-soft); }
+  .io-box .lbl{ font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:12px; }
+  .io-box.out .lbl{ color:var(--accent); }
+  .io-box ul{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  .io-box li{ position:relative; padding-left:20px; font-size:13.5px; color:var(--ink-dim); }
+  .io-box li::before{ content:"–"; position:absolute; left:0; color:var(--ink-faint); }
+  .io-box.out li::before{ content:"✓"; color:var(--accent); }
+  .io-arrow{ font-family:var(--mono); font-size:22px; color:var(--ink-faint); text-align:center; }
+  @media(max-width:639px){ .io-arrow{ transform:rotate(90deg); } }
+
+  /* ---- folder tree ---- */
+  .tree{
+    font-family:var(--mono); font-size:12.5px; line-height:2;
+    background:var(--surface-2); border:1px solid var(--line); border-radius:10px;
+    padding:22px 20px; overflow-x:auto; white-space:pre;
+    color:var(--ink-dim);
+  }
+  .tree .dir{ color:var(--accent); }
+  .tree .file{ color:var(--ink); }
+  .tree .cmt{ color:var(--ink-faint); }
+
+  /* ---- three cards ---- */
+  .cards{ display:grid; gap:12px; }
+  @media(min-width:600px){ .cards{ grid-template-columns:1fr 1fr; } }
+  .card{ border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:18px; }
+  .card .ico{ font-family:var(--mono); font-size:11px; color:var(--accent); letter-spacing:.05em; text-transform:uppercase; margin-bottom:8px; }
+  .card h4{ margin:0 0 6px; font-size:15px; font-weight:600; }
+  .card p{ margin:0; font-size:13px; color:var(--ink-dim); line-height:1.55; }
+  .card.saboto{ border-color:var(--accent-line); background:var(--accent-soft); }
+  @media(min-width:600px){ .card.span{ grid-column:1 / -1; } }
+
+  .note{ font-family:var(--mono); font-size:12px; color:var(--ink-faint); margin-top:16px; }
+  .note b{ color:var(--warn); font-weight:500; }
+
+  footer{ margin-top:56px; padding-top:20px; border-top:1px solid var(--line-soft); font-family:var(--mono); font-size:11px; color:var(--ink-faint); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="eyebrow">Roadmap · o desenho</div>
+    <h1>O passo a passo, num desenho só</h1>
+    <p class="sub">Como o roadmap funciona e como as pastas ficam organizadas — sem enrolação.</p>
+  </header>
+
+  <!-- ============ 0. ENTRA / SAI ============ -->
+  <section>
+    <div class="sec-title"><span class="n">00</span> O que entra, o que sai</div>
+    <div class="io">
+      <div class="io-box">
+        <div class="lbl">o que entra · input</div>
+        <ul>
+          <li>Uma vaga ou objetivo que você quer alcançar</li>
+          <li>A dica de um mentor sobre como o cenário real funciona</li>
+          <li>Os gaps que você mesmo mapeou (ou vieram de um feedback)</li>
+        </ul>
+      </div>
+      <div class="io-arrow">→</div>
+      <div class="io-box out">
+        <div class="lbl">o que sai · output</div>
+        <ul>
+          <li>Um roadmap seu, validado, organizado em pastas</li>
+          <li>Um projeto real construído do zero</li>
+          <li>Capacidade de diagnosticar problemas às cegas</li>
+          <li>Uma defesa final do que você aprendeu</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 1. PASSO A PASSO ============ -->
+  <section>
+    <div class="sec-title"><span class="n">01</span> O passo a passo</div>
+    <div class="flow">
+
+      <div class="step">
+        <div class="rail"><div class="num">1</div><div class="line"></div></div>
+        <div class="body">
+          <span class="tag">seus insumos</span>
+          <h3>Junte o que você tem</h3>
+          <p>Uma vaga, a dica de um mentor, os gaps que você mesmo mapeou — ou tudo junto.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="num">2</div><div class="line"></div></div>
+        <div class="body">
+          <span class="tag">com a IA</span>
+          <h3>Peça o roadmap</h3>
+          <p>Dê o contexto e deixe a IA te fazer perguntas antes de montar. Sai a 1ª versão.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="num">3</div><div class="line"></div></div>
+        <div class="body">
+          <span class="tag">com o mentor</span>
+          <h3>Valide antes de começar</h3>
+          <p>Prazo realista? Ordem certa? Falta algo? O feedback vira a versão final.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="num">4</div><div class="line"></div></div>
+        <div class="body">
+          <span class="tag">por etapa</span>
+          <h3>Estudar → resumir → ser avaliado <span class="loop-badge">repete a cada etapa</span></h3>
+          <p>Estuda o conteúdo, anota no resumo com suas palavras, e faz a avaliação. Sem justificar, não passa.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="num">5</div><div class="line"></div></div>
+        <div class="body">
+          <span class="tag">na prática</span>
+          <h3>Projeto + Modo Sabotagem</h3>
+          <p>Um projeto que junta tudo. E a IA injeta falhas escondidas pra você diagnosticar às cegas.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="num">6</div></div>
+        <div class="body">
+          <span class="tag">no fim</span>
+          <h3>Defesa final</h3>
+          <p>Você defende o que construiu — decisões, diagnóstico sob pressão, autoavaliação honesta.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 2. AS PASTAS ============ -->
+  <section>
+    <div class="sec-title"><span class="n">02</span> Como ficam as pastas</div>
+    <div class="tree"><span class="dir">roadmap/</span>
+├── <span class="file">README.md</span>          <span class="cmt"># visão geral: etapas, ordem, como usar</span>
+├── <span class="file">modo-sabotagem.md</span>  <span class="cmt"># o protocolo do diagnóstico às cegas</span>
+├── <span class="file">progresso.md</span>       <span class="cmt"># onde você marca o que já fez</span>
+│
+├── <span class="dir">etapa-1/</span>            <span class="cmt"># (mês, sprint, bloco… você escolhe)</span>
+│   ├── <span class="file">README.md</span>       <span class="cmt"># o foco desta etapa</span>
+│   └── <span class="dir">bloco-1/</span>
+│       ├── <span class="file">conteudo.md</span>   <span class="cmt"># o que estudar</span>
+│       ├── <span class="file">resumo.md</span>     <span class="cmt"># você anota o que aprendeu, com suas palavras</span>
+│       ├── <span class="file">avaliacao.md</span>  <span class="cmt"># perguntas sobre o tema (o freio)</span>
+│       └── <span class="file">feedback.md</span>   <span class="cmt"># a correção da sua avaliação</span>
+│
+├── <span class="dir">etapa-2/</span> …           <span class="cmt"># mesma estrutura, uma por etapa</span>
+│
+└── <span class="dir">projeto-integrador/</span>  <span class="cmt"># o projeto que junta tudo</span>
+    ├── <span class="file">fase-1.md</span> … <span class="file">fase-N.md</span>  <span class="cmt"># o projeto em fases</span>
+    └── <span class="file">avaliacao-final.md</span>       <span class="cmt"># a defesa do fim</span></div>
+    <p class="note">A regra: cada bloco de estudo sempre tem os mesmos 4 arquivos — <b>conteúdo, resumo, avaliação, feedback</b>.</p>
+  </section>
+
+  <!-- ============ 3. AS 3 PEÇAS-CHAVE ============ -->
+  <section>
+    <div class="sec-title"><span class="n">03</span> As peças que fazem funcionar</div>
+    <div class="cards">
+      <div class="card">
+        <div class="ico">conteudo.md</div>
+        <h4>O conteúdo</h4>
+        <p>O ponto de partida do bloco: o que estudar e onde — direciona os cursos, artigos e materiais de cada tema.</p>
+      </div>
+      <div class="card">
+        <div class="ico">resumo.md</div>
+        <h4>O resumo</h4>
+        <p>Onde você anota o que foi aprendendo — com as suas palavras, não copiando. É o que mostra se entendeu de verdade.</p>
+      </div>
+      <div class="card">
+        <div class="ico">avaliacao.md</div>
+        <h4>A avaliação</h4>
+        <p>Perguntas sobre o tema do bloco. O freio: resposta certa sem o porquê não passa.</p>
+      </div>
+      <div class="card">
+        <div class="ico">feedback.md</div>
+        <h4>O feedback</h4>
+        <p>A correção da sua avaliação: o que passou, o que ficou raso e o que revisar antes de avançar.</p>
+      </div>
+      <div class="card saboto span">
+        <div class="ico">modo-sabotagem.md</div>
+        <h4>Modo Sabotagem</h4>
+        <p>A IA esconde uma falha no projeto e te dá só o sintoma. Você acha a causa às cegas. Roda em qualquer etapa que já tenha um projeto.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>método-roadmap · o desenho resumido</footer>
+
+</div>
+</body>
+</html>
